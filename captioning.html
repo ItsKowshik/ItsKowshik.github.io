@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Image captioning web app with an SRE monitoring stack | Kowshik Arko Dey</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<nav><a href="index.html">Home</a><a href="about.html">About</a><a href="education.html">Education</a><a href="research.html">Research</a><a href="projects.html" class="on">Projects</a><a href="skills.html">Skills</a><a href="contact.html">Contact</a></nav>
+
+<p class="meta"><a href="projects.html">&larr; All projects</a></p>
+<h1>Image captioning web app with an SRE monitoring stack</h1>
+<p class="meta">Course assignment, IIT Madras &middot; Code: <a href="https://github.com/ItsKowshik/LiveImageCaptioning">github.com/ItsKowshik/LiveImageCaptioning</a></p>
+
+<h2>What it is</h2>
+<p>A Streamlit web application that generates captions for uploaded images with the Salesforce BLIP vision-language model, surrounded by a full monitoring stack
+so that both the model service and the machine it runs on can be observed.</p>
+<h2>Stack</h2>
+<ul>
+<li><b>App:</b> Streamlit and Hugging Face Transformers (BLIP base). Supports single images and bulk upload.</li>
+<li><b>Instrumentation:</b> the Python <code>prometheus_client</code> exposes custom metrics: images processed (counter), active requests (gauge), inference latency (histogram), inference errors (counter), and model memory use (gauge).</li>
+<li><b>Infrastructure metrics:</b> Prometheus Node Exporter for CPU, memory and disk.</li>
+<li><b>Alerting:</b> Prometheus rules feed Alertmanager, which sends email. Rules cover an instance being down for 1 minute (critical), CPU above 80% for 2 minutes, and available memory below 15% for 2 minutes.</li>
+<li><b>Dashboards:</b> Grafana, with the exported dashboard JSON in the repository.</li>
+<li><b>Operations:</b> setup, start and stop shell scripts so the stack can be reproduced on a Linux machine.</li>
+</ul>
+<p>The repository includes the proof files for the assignment: dashboard export, screenshots and a recording of a bulk-upload test.</p>
+
+
+<footer>Kowshik Arko Dey &middot; <a href="https://github.com/ItsKowshik">GitHub</a> &middot; <a href="https://www.linkedin.com/in/kowshik-d-8595b9453/">LinkedIn</a></footer>
+</body></html>

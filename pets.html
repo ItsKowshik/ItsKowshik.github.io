@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Multi-task pet perception with VGG11 | Kowshik Arko Dey</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<nav><a href="index.html">Home</a><a href="about.html">About</a><a href="education.html">Education</a><a href="research.html">Research</a><a href="projects.html" class="on">Projects</a><a href="skills.html">Skills</a><a href="contact.html">Contact</a></nav>
+
+<p class="meta"><a href="projects.html">&larr; All projects</a></p>
+<h1>Multi-task pet perception with VGG11</h1>
+<p class="meta">DA6401 Assignment 2, IIT Madras &middot; Code: <a href="https://github.com/ItsKowshik/DA6401_Assignmment_2">github.com/ItsKowshik/DA6401_Assignmment_2</a> &middot; <a href="https://api.wandb.ai/links/k-indian-institute-of-technology-madras/8n0x53jy">W&amp;B report</a></p>
+
+<h2>What it is</h2>
+<p>A multi-task deep learning pipeline on the Oxford-IIIT Pet dataset, built on a VGG11 backbone implemented in PyTorch. It covers four tasks:</p>
+<ol>
+<li>37-class breed classification.</li>
+<li>Single-object bounding-box localisation, trained with an IoU loss.</li>
+<li>Trimap segmentation (foreground, background, boundary) with a U-Net style decoder, trained with cross-entropy plus Dice loss.</li>
+<li>A unified model that combines the three heads on one shared encoder.</li>
+</ol>
+<h2>Details</h2>
+<ul>
+<li>Batch normalisation and a custom inverted-dropout layer (<code>nn.Dropout</code> is not used) are built into the encoder, so their effect can be tested.</li>
+<li>Experiments: effect of batch normalisation, effect of dropout probability (0.0, 0.2, 0.5), and freezing strategies for the segmentation encoder (frozen, partial fine-tune, full fine-tune).</li>
+<li>All runs are tracked in Weights &amp; Biases; the repository has one script per experiment.</li>
+<li>The README also lists common failures, for example localisation IoU stuck at 0.00 when the encoder is frozen.</li>
+</ul>
+<p>Numerical results are in the W&amp;B report linked above, not in the repository README, so none are quoted here.</p>
+
+
+<footer>Kowshik Arko Dey &middot; <a href="https://github.com/ItsKowshik">GitHub</a> &middot; <a href="https://www.linkedin.com/in/kowshik-d-8595b9453/">LinkedIn</a></footer>
+</body></html>

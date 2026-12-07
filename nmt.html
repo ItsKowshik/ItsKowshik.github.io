@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transformer for German to English translation, from scratch | Kowshik Arko Dey</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<nav><a href="index.html">Home</a><a href="about.html">About</a><a href="education.html">Education</a><a href="research.html">Research</a><a href="projects.html" class="on">Projects</a><a href="skills.html">Skills</a><a href="contact.html">Contact</a></nav>
+
+<p class="meta"><a href="projects.html">&larr; All projects</a></p>
+<h1>Transformer for German to English translation, from scratch</h1>
+<p class="meta">DA6401 Assignment 3, IIT Madras &middot; Code: <a href="https://github.com/ItsKowshik/DL_A3">github.com/ItsKowshik/DL_A3</a> &middot; <a href="https://api.wandb.ai/links/k-indian-institute-of-technology-madras/lj2qdjxn">W&amp;B report</a></p>
+
+<h2>What it is</h2>
+<p>The Transformer from "Attention Is All You Need", written from scratch in PyTorch for German to English translation on Multi30k
+(29k training, 1,014 validation and 1,000 test sentence pairs). Attention is built from <code>nn.Linear</code> layers; <code>nn.MultiheadAttention</code> is not used.</p>
+<h2>Model</h2>
+<ul>
+<li>About 10 million parameters: model width 256, 3 encoder and 3 decoder layers, 8 heads, feed-forward width 512, dropout 0.3, post-LayerNorm as in the paper.</li>
+<li>Sinusoidal positional encoding, Noam learning-rate schedule with 2,000 warmup steps, label smoothing 0.1, early stopping with patience 10.</li>
+<li>spaCy tokenisation; vocabularies built from the training split only (about 7,853 German and 5,893 English tokens).</li>
+<li>Checkpoint averaging of the top five checkpoints, and beam search (size 8) for evaluation.</li>
+</ul>
+<h2>Results</h2>
+<p>About 37 BLEU on the test set with greedy decoding, which is what the autograder used. In my own runs the best configuration reached 40.50 BLEU with beam search.</p>
+<h2>Five ablations, tracked in Weights &amp; Biases</h2>
+<table>
+<tr><th>experiment</th><th>finding</th></tr>
+<tr><td>Noam schedule against fixed learning rate</td><td>Noam converges faster and scores higher (about 37 against 35 BLEU), because warmup stabilises self-attention from random initialisation.</td></tr>
+<tr><td>Removing the 1/sqrt(d_k) scaling</td><td>Q and K gradient norms are higher and noisier from softmax saturation; BLEU drops about 3 points.</td></tr>
+<tr><td>Attention heatmaps and head specialisation</td><td>Heads specialise. Three of eight are redundant (37.5%), one anchors on the start token, one is local and diagonal, one is semantic.</td></tr>
+<tr><td>Sinusoidal against learned positional encoding</td><td>Sinusoidal scores about 37 against about 34 BLEU, and can in principle extrapolate to longer sequences.</td></tr>
+<tr><td>Label smoothing 0.1 against 0.0</td><td>Smoothing lowers confidence (about 0.63 against 0.71), raises perplexity and improves BLEU by about 2 points.</td></tr>
+</table>
+<img src="assets/nmt_noam_lr_curve.png" alt="Noam learning rate curve">
+
+
+<footer>Kowshik Arko Dey &middot; <a href="https://github.com/ItsKowshik">GitHub</a> &middot; <a href="https://www.linkedin.com/in/kowshik-d-8595b9453/">LinkedIn</a></footer>
+</body></html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D Gaussian Splatting super-resolution | Kowshik Arko Dey</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<nav><a href="index.html">Home</a><a href="about.html">About</a><a href="education.html">Education</a><a href="research.html">Research</a><a href="projects.html" class="on">Projects</a><a href="skills.html">Skills</a><a href="contact.html">Contact</a></nav>
+
+<p class="meta"><a href="projects.html">&larr; All projects</a></p>
+<h1>3D Gaussian Splatting super-resolution</h1>
+<p class="meta">EE5178 Kaggle competition, IIT Madras &middot; Code: <a href="https://github.com/ItsKowshik/CV_Project">github.com/ItsKowshik/CV_Project</a></p>
+
+<h2>What it is</h2>
+<p>An entry to the EE5178 3D Gaussian Splatting super-resolution challenge on Kaggle: reconstruct high-resolution novel views of a scene from low-resolution multi-view images.
+The score is 0.5 x SSIM + 0.5 x (PSNR / 30). My team was Eternal Pixels.</p>
+<h2>Pipeline in the repository</h2>
+<ol>
+<li>Run COLMAP structure-from-motion on the scenes that come without a sparse reconstruction (aeroplane, cycle, face, still3).</li>
+<li>Upscale all training images 4 times with a super-resolution model (the repository's pipeline uses Real-ESRGAN).</li>
+<li>Train 3D Gaussian Splatting for 30,000 iterations per scene on the upscaled images.</li>
+<li>Render the held-out test views and package the submission.</li>
+</ol>
+<h2>Result</h2>
+<p>My final submission reached rank 10 with a score of 0.77. It used SwinIR for super-resolution, pycolmap structure-from-motion on the upscaled images, a structural-similarity loss weight of 0.4 and 7,000 training iterations.
+The repository holds the earlier Real-ESRGAN pipeline and a baseline (7,000 iterations, no super-resolution; bike scene 18.68 dB test PSNR), so it does not match the final configuration.</p>
+
+
+<footer>Kowshik Arko Dey &middot; <a href="https://github.com/ItsKowshik">GitHub</a> &middot; <a href="https://www.linkedin.com/in/kowshik-d-8595b9453/">LinkedIn</a></footer>
+</body></html>

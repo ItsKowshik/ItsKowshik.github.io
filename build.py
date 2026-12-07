@@ -1,0 +1,506 @@
+import os, html
+
+OUT = os.path.dirname(os.path.abspath(__file__))
+LINKEDIN = "https://www.linkedin.com/in/kowshik-d-8595b9453/"
+GITHUB = "https://github.com/ItsKowshik"
+EMAIL = "kowshikisme@gmail.com"
+
+NAV = [
+    ("index.html", "Home"),
+    ("about.html", "About"),
+    ("education.html", "Education"),
+    ("research.html", "Research"),
+    ("projects.html", "Projects"),
+    ("skills.html", "Skills"),
+    ("contact.html", "Contact"),
+]
+
+CSS = """
+body{font-family:Georgia,'Times New Roman',serif;line-height:1.6;color:#222;max-width:820px;margin:0 auto;padding:0 18px 60px;background:#fff}
+nav{padding:14px 0;border-bottom:1px solid #ccc;margin-bottom:24px}
+nav a{margin-right:14px;text-decoration:none;color:#0b5394}
+nav a.on{font-weight:bold;color:#000}
+h1{font-size:1.9em;margin:.4em 0}
+h2{font-size:1.35em;margin-top:1.8em;border-bottom:1px solid #ddd;padding-bottom:3px}
+h3{font-size:1.1em;margin-top:1.4em}
+a{color:#0b5394}
+table{border-collapse:collapse;margin:12px 0;font-size:.95em}
+th,td{border:1px solid #ccc;padding:5px 9px;text-align:left;vertical-align:top}
+th{background:#f3f3f3}
+img{max-width:100%;border:1px solid #ddd;margin:8px 0}
+code,pre{font-family:Consolas,Menlo,monospace;font-size:.9em;background:#f6f6f6}
+pre{padding:10px;overflow-x:auto}
+.meta{color:#555;font-size:.95em}
+.note{background:#fffbe6;border:1px solid #e6dca0;padding:8px 12px;margin:14px 0}
+footer{margin-top:50px;border-top:1px solid #ccc;padding-top:10px;color:#555;font-size:.9em}
+"""
+
+
+def page(fname, title, body, nav_on=None):
+    nav = "".join(
+        '<a href="%s"%s>%s</a>' % (f, ' class="on"' if f == (nav_on or fname) else "", t)
+        for f, t in NAV
+    )
+    doc = f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{html.escape(title)} | Kowshik Arko Dey</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<nav>{nav}</nav>
+{body}
+<footer>Kowshik Arko Dey &middot; <a href="{GITHUB}">GitHub</a> &middot; <a href="{LINKEDIN}">LinkedIn</a></footer>
+</body></html>"""
+    with open(os.path.join(OUT, fname), "w", encoding="utf-8") as f:
+        f.write(doc)
+
+
+def gh(repo):
+    return f'<a href="{GITHUB}/{repo}">github.com/ItsKowshik/{repo}</a>'
+
+
+with open(os.path.join(OUT, "style.css"), "w") as f:
+    f.write(CSS)
+
+# ---------------------------------------------------------------- projects registry
+PROJECTS = [
+    ("thesis.html", "Temporal detection of bleeding in laparoscopic surgery video",
+     "M.Tech thesis (MTP), in progress", "Bleeding_IAE"),
+    ("rag.html", "Grounded-RAG: question answering that cites sources and refuses", "Personal project", "Grounded_RAG"),
+    ("mlops.html", "Casting defect detection: an end-to-end MLOps pipeline", "DA5402 final project", "MLOps_AI"),
+    ("captioning.html", "Image captioning web app with an SRE monitoring stack", "Course assignment", "LiveImageCaptioning"),
+    ("nmt.html", "Transformer for German to English translation, from scratch", "DA6401 Assignment 3", "DL_A3"),
+    ("pets.html", "Multi-task pet perception with VGG11", "DA6401 Assignment 2", "DA6401_Assignmment_2"),
+    ("mlp.html", "Neural network from scratch in NumPy", "DA6401 Assignment 1", "DA6401_Assignment1"),
+    ("gs3d.html", "3D Gaussian Splatting super-resolution", "EE5178 Kaggle competition", "CV_Project"),
+    ("ir.html", "Information retrieval on the Cranfield collection", "CS6370 NLP project", "NLP_Project"),
+]
+
+# ---------------------------------------------------------------- home
+home = f"""
+<h1>Kowshik Arko Dey</h1>
+<p class="meta">M.Tech, Data Science and AI, IIT Madras &middot; B.Eng. Electrical and Computer Engineering, ZJU-UIUC Joint Institute</p>
+<p>I work on machine learning for medical video and on the engineering that makes models usable. My thesis asks which
+seconds of a laparoscopic gastric bypass video contain a bleed, and how well a detector trained at one hospital works at another.
+Alongside it I have built retrieval systems, a Transformer translator, a deep-learning stack in NumPy and a monitored
+ML service, all with the code public.</p>
+<p>I am looking for entry-level AI, machine learning and data science roles, and I am open to relocating.</p>
+<h2>Start here</h2>
+<ul>
+<li><a href="thesis.html">Thesis: bleeding detection in surgical video</a>, with numbers, figures and the problems I hit along the way.</li>
+<li><a href="projects.html">All projects</a>, one page each.</li>
+<li><a href="about.html">About me</a> and <a href="education.html">education</a>.</li>
+</ul>
+<h2>Links</h2>
+<ul>
+<li>GitHub: <a href="{GITHUB}">ItsKowshik</a></li>
+<li>LinkedIn: <a href="{LINKEDIN}">Kowshik Arko Dey</a></li>
+<li>Email: <a href="mailto:{EMAIL}">{EMAIL}</a></li>
+</ul>
+"""
+page("index.html", "Home", home)
+
+# ---------------------------------------------------------------- about
+about = f"""
+<h1>About</h1>
+<p>I am a master's student in Data Science and AI at IIT Madras. I did my undergraduate degree as a dual-degree
+B.Eng. in Electrical and Computer Engineering at the ZJU-UIUC Joint Institute, Zhejiang University, and graduated in 2024.</p>
+<p>My main interest is learning from video and images in settings where data is scarce and labels are loose. The clearest
+example is my thesis. It started with the question of whether a model can flag adverse events in surgical video, and it
+turned into a study of what the labels actually say: "positive" means inside an annotated interval, not visible in this frame.
+Working out what the labels and the inputs can express has shaped how I run experiments since. I report floors next to every score,
+measure the noise before reading a difference, and write down what failed.</p>
+<h2>How I work</h2>
+<ul>
+<li>Compare against a trivial baseline first. In the thesis a no-image schedule prior scores 0.075 AP@tIoU, and every model is read against it.</li>
+<li>Check the labels before modelling. A 770,701-row audit shaped the whole scope of the thesis.</li>
+<li>Test in the open. The repositories include tests, run records and known failures, not only the good results.</li>
+</ul>
+<h2>Research background</h2>
+<ul>
+<li>Major Technical Project at IIT Madras on intraoperative adverse events in surgical video, supervised by Prof. Vinkle Srivastav. See the <a href="thesis.html">thesis page</a>.</li>
+<li>Collaborations with Carnegie Mellon University on biomedical imaging and on transparent object detection. See <a href="research.html">research</a>.</li>
+<li>An undergraduate thesis on a Digital Twin system for bridge monitoring.</li>
+</ul>
+<h2>Elsewhere</h2>
+<p><a href="{LINKEDIN}">LinkedIn</a> has my work history. <a href="{GITHUB}">GitHub</a> has the code for everything on this site.</p>
+"""
+page("about.html", "About", about)
+
+# ---------------------------------------------------------------- education
+edu = """
+<h1>Education</h1>
+<h2>Indian Institute of Technology Madras</h2>
+<p class="meta">M.Tech, Data Science and AI</p>
+<p>Coursework on this site: deep learning (DA6401), MLOps (DA5402), natural language processing (CS6370), computer vision
+and 3D reconstruction (EE5178). Major Technical Project: <a href="thesis.html">temporal detection of bleeding in surgical video</a>,
+supervised by Prof. Vinkle Srivastav.</p>
+<h2>ZJU-UIUC Joint Institute, Zhejiang University</h2>
+<p class="meta">Dual-degree B.Eng., Electrical and Computer Engineering &middot; graduated 2024 &middot; CGPA 8.56 / 10</p>
+<p>Undergraduate thesis: a Digital Twin system for bridge monitoring.</p>
+"""
+page("education.html", "Education", edu)
+
+# ---------------------------------------------------------------- research
+research = """
+<h1>Research</h1>
+<h2>IIT Madras: surgical video (current)</h2>
+<p>Major Technical Project with Prof. Vinkle Srivastav. The work detects bleeding adverse events in laparoscopic
+gastric bypass video, first as temporal event detection and then as a plan for finding the onset and source point of a bleed.
+Full write-up with results: <a href="thesis.html">thesis page</a>. Code and report: """ + gh("Bleeding_IAE") + """.</p>
+<h2>Carnegie Mellon University: biomedical imaging and transparent object detection</h2>
+<p>I collaborated with Carnegie Mellon University on two computer vision problems: biomedical imaging, and detecting
+transparent objects, which are hard for standard detectors because they have little texture of their own and take on the
+appearance of what lies behind them.</p>
+<p class="note">Details of these projects (my role, methods, results) are still to be added by the author.</p>
+<h2>Undergraduate thesis: Digital Twin bridge monitoring</h2>
+<p>A Digital Twin system for bridge monitoring, completed at the ZJU-UIUC Joint Institute.</p>
+"""
+page("research.html", "Research", research)
+
+# ---------------------------------------------------------------- projects index
+rows = "".join(
+    f'<tr><td><a href="{f}">{html.escape(t)}</a></td><td>{html.escape(k)}</td><td><a href="{GITHUB}/{r}">{r}</a></td></tr>'
+    for f, t, k, r in PROJECTS
+)
+projects = f"""
+<h1>Projects</h1>
+<p>Every project below has its own page with what it does, how it is built, what was measured and what is not yet verified.
+Numbers come from each repository's own README and run files.</p>
+<table><tr><th>Project</th><th>Context</th><th>Repository</th></tr>{rows}</table>
+"""
+page("projects.html", "Projects", projects)
+
+
+def proj(fname, title, ctx, repo, body, extra_links=""):
+    b = f"""
+<p class="meta"><a href="projects.html">&larr; All projects</a></p>
+<h1>{title}</h1>
+<p class="meta">{ctx} &middot; Code: <a href="{GITHUB}/{repo}">github.com/ItsKowshik/{repo}</a>{extra_links}</p>
+{body}
+"""
+    page(fname, title, b, nav_on="projects.html")
+
+
+# ---------------------------------------------------------------- thesis
+thesis = """
+<div class="note">Research in progress. All numbers are validation numbers from single runs (seed 1234) unless stated.
+The official test split has not been used. Differences below about 0.03 AP@tIoU are within epoch-to-epoch noise.</div>
+
+<h2>The question</h2>
+<p>Which seconds of a laparoscopic gastric bypass video contain a bleeding adverse event, and when does each event start and end?
+The next step of the work asks when and where in the image a bleed begins.</p>
+
+<h2>Data</h2>
+<p>MultiBypass140: 140 laparoscopic Roux-en-Y gastric bypass videos from two hospitals (Strasbourg and Bern), one labelled frame per second,
+770,696 labelled seconds. Splits are by video, never by frame. Experiments use Strasbourg fold 0 (40 train, 10 validation, 20 test videos);
+Bern is used only for zero-shot transfer.</p>
+<table>
+<tr><th>split</th><th>videos</th><th>seconds</th><th>bleeding events</th></tr>
+<tr><td>train</td><td>40</td><td>253,912</td><td>194</td></tr>
+<tr><td>validation</td><td>10</td><td>72,553</td><td>63</td></tr>
+<tr><td>test (unused)</td><td>20</td><td>138,324</td><td>100</td></tr>
+<tr><td>Bern (zero-shot only)</td><td>70</td><td>305,907</td><td>291</td></tr>
+</table>
+<h3>Label audit</h3>
+<p>I audited 770,701 label rows. Five had no image and were dropped, leaving 770,696. Bleeding makes up 87.7% of adverse-event seconds,
+thermal injury has no validation events in any Strasbourg fold, and ischaemic injury has no training events in fold 0. So the project is in
+practice bleeding detection. The audit also showed that "positive" means "inside an annotated interval", not "visible in this frame".</p>
+
+<h2>Method</h2>
+<ul>
+<li><b>Encoder:</b> DINOv3 ViT-S/16, frozen, one 384-d feature per second (or 256 patch tokens per second for the adapters).</li>
+<li><b>Detector:</b> two 1-D convolutions, a parameter-free Max+Avg pooling pyramid with 8 levels, shared classification and regression heads, Gaussian Soft-NMS.
+889,860 trainable parameters; trains in 14 minutes on a CPU.</li>
+<li><b>Loss:</b> focal loss plus 1-D DIoU on (start, end). AdamW, learning rate 1e-4, 40 epochs, seed 1234.</li>
+<li><b>Metric:</b> average precision at temporal IoU 0.1 to 0.5 (AP@tIoU), always shown next to two floors: a randomly initialised network (0.0019) and an operative-step prior that reads no image (0.0754).</li>
+</ul>
+<p>Variants were tested as single-variable ablations: a spatial adapter (attention pooling over patch tokens plus a residual MLP), a multi-depth spatial adapter
+(two DINOv3 depths) and temporal adapters (windowed self-attention, 2 and 5 layers).</p>
+
+<h2>Results</h2>
+<table>
+<tr><th>model</th><th>selected epoch</th><th>Bern zero-shot</th></tr>
+<tr><td>random initialisation</td><td>0.002</td><td></td></tr>
+<tr><td>no-image step prior</td><td>0.075</td><td>0.077</td></tr>
+<tr><td>DBT-Bleed reproduced on this split</td><td>0.103</td><td></td></tr>
+<tr><td><b>control</b> (DINOv3 + pyramid)</td><td>0.172</td><td>0.131</td></tr>
+<tr><td>spatial adapter v1</td><td>0.184</td><td>0.125</td></tr>
+<tr><td><b>spatial adapter v2</b> (zero-initialised residual)</td><td>0.216</td><td>0.092</td></tr>
+<tr><td>multi-depth adapter v1</td><td>0.142</td><td></td></tr>
+<tr><td>multi-depth adapter v2</td><td>0.181</td><td></td></tr>
+<tr><td>temporal adapter, 2 layers</td><td>0.168</td><td>0.127</td></tr>
+<tr><td>temporal adapter, 5 layers</td><td>0.176</td><td>0.117</td></tr>
+</table>
+<ul>
+<li>The control is 2.28 times the step prior.</li>
+<li>Averaging the last 10 epochs instead of picking the best one lowers every score by 0.014 to 0.035. Only the fixed spatial adapter stays clearly ahead of the control (0.187 against 0.158).</li>
+<li>In-domain fit and transfer trade off. On Bern the control keeps 76% of its score (0.131), while the best in-domain model keeps 43% (0.092).</li>
+<li>Mechanical injury is not learned by any variant; all of its scores sit between 0.002 and 0.008, which is noise.</li>
+</ul>
+<img src="assets/training_curves_bleeding_ap.png" alt="Validation bleeding AP per epoch for every variant">
+<img src="assets/selected_vs_stable_vs_bern.png" alt="Selected epoch, stable mean and Bern score per variant">
+
+<h2>What frozen DINOv3 features encode</h2>
+<ul>
+<li>Cross-video nearest neighbours: bleeding frames retrieve bleeding frames 1.89 times above the base rate. Mechanical-injury frames are barely enriched (1.21 times).</li>
+<li>Attention maps sit on specular glare and instruments, not on the injury site.</li>
+</ul>
+
+<h2>DBT-Bleed reproduction</h2>
+<p>I trained DBT-Bleed (a CLIP-based bleeding detector) on this split with its own code and scored it with the temporal metric: AP@tIoU 0.1027,
+AUC 0.7653, clip AP 0.5814, F1 0.5200. On its fold-1 test split I got F1 0.631 against the paper's 0.649 (0.573 with a threshold chosen on validation data).
+Reading its evaluation code showed that its F1 threshold is tuned on the test set. DBT-Bleed has no boundary regression, so its score on this metric is structurally capped.</p>
+
+<h2>Problems found and fixed</h2>
+<table>
+<tr><th>problem</th><th>cause and fix</th><th>effect</th></tr>
+<tr><td>Multi-depth adapter scored 0.142, below the control</td><td>No residual path, so the detector saw an untrained MLP at step 0. Added a residual, zero-initialised.</td><td>0.142 to 0.181</td></tr>
+<tr><td>Spatial adapter was not an identity at start</td><td>Refine layer was not zero-initialised. Fixed.</td><td>0.184 to 0.216</td></tr>
+<tr><td>Crash on GPU</td><td>Decoding called <code>.numpy()</code> on CUDA tensors. Added <code>.cpu()</code>.</td><td>none</td></tr>
+<tr><td>CUDA out of memory at epoch 8</td><td>Evaluation ran with autograd on. Wrapped in <code>torch.no_grad()</code>.</td><td>memory only</td></tr>
+<tr><td>Full attention impossible on 10,705-second videos</td><td>Quadratic cost. Used windows of 512 s with a zero-initialised gate.</td><td>enabled the temporal ablation</td></tr>
+</table>
+
+<h2>Next phase (a plan, nothing trained yet)</h2>
+<p>The next step is onset and source-point localisation. Existing labels do not say where blood starts, so the plan builds a blinded labelling pipeline
+(SAM 2 masks and CoTracker3 point tracking, with a few clicks per bleed) and a coupled model for onset time, blood region and source point.
+Two feasibility tests on existing data were run with pass rules fixed beforehand, and both were negative:</p>
+<ul>
+<li>The source is not visible in the change of frozen patch tokens around onset: the largest-change patch lands within 10% of the labelled point in 15.3% of cases, against 28.8% for the image centre.</li>
+<li>A blood-colour proxy mask fed to the onset model gave no gain (onset AP 0.156 against 0.162 for the baseline).</li>
+</ul>
+<p>So the trained point and mask heads on real clicks are the route left to test.</p>
+
+<h2>Limitations</h2>
+<ul>
+<li>Single seed, single fold, single training hospital.</li>
+<li>Selected-epoch numbers are optimistic because the epoch is chosen on the same validation set.</li>
+<li>The second hospital was used repeatedly and is no longer a clean held-out set.</li>
+<li>The DINOv3 caches centre-crop the frame, hiding about 44% of the Strasbourg frame width.</li>
+</ul>
+<h2>Read more</h2>
+<p>Full technical report, month-by-month log and run records: """ + gh("Bleeding_IAE") + """. The dataset is licensed CC BY-NC-SA and is not redistributed.</p>
+"""
+proj("thesis.html", "Temporal detection of bleeding in laparoscopic surgery video",
+     "M.Tech thesis (MTP), IIT Madras, supervisor Prof. Vinkle Srivastav", "Bleeding_IAE", thesis)
+
+# ---------------------------------------------------------------- RAG
+rag = """
+<h2>What it is</h2>
+<p>A small retrieval-augmented question-answering system that answers only from a document set, cites its sources, refuses when the documents
+do not cover the question, and ships with an evaluation harness that measures all three. The point of the repository is the evaluation, not the model.</p>
+<h2>How it works</h2>
+<ul>
+<li><b>Retrieval:</b> BM25, TF-IDF and reciprocal rank fusion of both. An optional dense retriever (E5 through sentence-transformers) uses the same interface.</li>
+<li><b>Generation:</b> an extractive baseline that cannot hallucinate, plus Ollama and OpenAI-compatible backends. If a model call fails, the pipeline falls back to the extractive generator and flags it.</li>
+<li><b>Guardrails:</b> refusal when retrieval evidence is weak, removal of citations the model invented, and a lexical groundedness score per answer.</li>
+<li><b>Interfaces:</b> command line, FastAPI service, Dockerfile.</li>
+</ul>
+<h2>Data</h2>
+<p>14 short original explainers on personal-finance topics and 64 evaluation questions: 42 direct, 14 paraphrased, 8 unanswerable.</p>
+<h2>Results</h2>
+<table>
+<tr><th>question type</th><th>recall@1</th><th>recall@3</th><th>recall@5</th></tr>
+<tr><td>direct (n=42), BM25, TF-IDF and hybrid</td><td>0.952</td><td>1.000</td><td>1.000</td></tr>
+<tr><td>paraphrased (n=14), BM25</td><td>0.571</td><td>0.714</td><td>0.857</td></tr>
+<tr><td>paraphrased (n=14), TF-IDF and hybrid</td><td>0.571</td><td>0.786</td><td>0.857</td></tr>
+</table>
+<p>Refusal on the held-out test split (32 questions, threshold 0.140 tuned on the dev split): accuracy 0.875, refusal precision 0.500, refusal recall 0.250.</p>
+<ul>
+<li>Lexical retrieval is near perfect when the question reuses the document's words and drops sharply when it does not. That gap is the case for dense retrieval.</li>
+<li>Fusing BM25 and TF-IDF adds nothing here, since both are bag-of-words models and fail on the same questions.</li>
+<li>The refusal signal is weak: a similarity threshold catches clearly off-topic questions but lets near-topic ones through.</li>
+</ul>
+<h2>Not yet verified</h2>
+<ul>
+<li>The dense retriever is implemented but not evaluated, because the model could not be downloaded when it was built.</li>
+<li>The Ollama and OpenAI-compatible generators are tested with mocked responses only, not against a live model.</li>
+<li>The Docker image has not been built.</li>
+</ul>
+<p>The test suite has 28 tests covering retrieval, fusion, metrics, citations, fallback and the API.</p>
+"""
+proj("rag.html", "Grounded-RAG: question answering that cites sources and refuses", "Personal project", "Grounded_RAG", rag)
+
+# ---------------------------------------------------------------- MLOps
+mlops = """
+<h2>What it is</h2>
+<p>A containerised MLOps pipeline for detecting manufacturing defects in industrial castings, built for the DA5402 final project.
+A CNN classifies casting images as OK or defective, and the system around it handles data versioning, experiment tracking, deployment, serving and monitoring.</p>
+<h2>Architecture</h2>
+<ul>
+<li><b>Loose coupling:</b> a Streamlit front end talks to a FastAPI gateway, which talks to a TorchServe inference engine.</li>
+<li><b>Training and tracking:</b> a training script logs hyperparameters, metrics and artifacts to MLflow. The model is a small CNN (two convolution blocks and two fully connected layers).</li>
+<li><b>Data pipeline:</b> DVC versions the raw data; Airflow DAGs preprocess images (resize to 224x224, with error handling for corrupt files) and augment them.</li>
+<li><b>Deployment:</b> a custom orchestrator, <code>deploy.py</code>, fetches the best weights from MLflow, packages a TorchServe archive and restarts the serving container.</li>
+<li><b>Observability:</b> Prometheus scrapes service metrics, Grafana shows dashboards, and Alertmanager sends email alerts for a service that is down and for a high error rate.</li>
+<li><b>Interface:</b> the Streamlit app has a live inference tab and an exploratory data analysis tab with class balance and brightness distributions, to spot data drift.</li>
+<li><b>Tests:</b> unit tests for the model and API, an integration test for the gateway-to-server path, and an end-to-end test.</li>
+</ul>
+<h2>Result</h2>
+<p>On the validation set (780 images) the confusion matrix gives 682 correct predictions, 87.4% accuracy. Defective castings are caught more often than good ones are passed:
+457 of 485 defective images were flagged (94.2%), and 225 of 295 OK images were passed (76.3%).</p>
+<img src="assets/mlops_confusion_matrix.png" alt="Validation confusion matrix">
+<h2>Screenshots</h2>
+<img src="assets/mlops_ui_result.png" alt="Streamlit prediction result">
+<img src="assets/mlops_grafana_dashboard.png" alt="Grafana dashboard">
+<img src="assets/mlops_mlflow_runs.png" alt="MLflow runs">
+<img src="assets/mlops_dvc_dag.png" alt="DVC pipeline graph">
+<h2>Notes</h2>
+<p>The repository's README states that generative AI (Google Gemini) was used for troubleshooting Docker configuration, structuring documentation and refining the deployment script,
+and that all suggestions were reviewed and tested.</p>
+"""
+proj("mlops.html", "Casting defect detection: an end-to-end MLOps pipeline", "DA5402 final project, IIT Madras", "MLOps_AI", mlops)
+
+# ---------------------------------------------------------------- captioning
+cap = """
+<h2>What it is</h2>
+<p>A Streamlit web application that generates captions for uploaded images with the Salesforce BLIP vision-language model, surrounded by a full monitoring stack
+so that both the model service and the machine it runs on can be observed.</p>
+<h2>Stack</h2>
+<ul>
+<li><b>App:</b> Streamlit and Hugging Face Transformers (BLIP base). Supports single images and bulk upload.</li>
+<li><b>Instrumentation:</b> the Python <code>prometheus_client</code> exposes custom metrics: images processed (counter), active requests (gauge), inference latency (histogram), inference errors (counter), and model memory use (gauge).</li>
+<li><b>Infrastructure metrics:</b> Prometheus Node Exporter for CPU, memory and disk.</li>
+<li><b>Alerting:</b> Prometheus rules feed Alertmanager, which sends email. Rules cover an instance being down for 1 minute (critical), CPU above 80% for 2 minutes, and available memory below 15% for 2 minutes.</li>
+<li><b>Dashboards:</b> Grafana, with the exported dashboard JSON in the repository.</li>
+<li><b>Operations:</b> setup, start and stop shell scripts so the stack can be reproduced on a Linux machine.</li>
+</ul>
+<p>The repository includes the proof files for the assignment: dashboard export, screenshots and a recording of a bulk-upload test.</p>
+"""
+proj("captioning.html", "Image captioning web app with an SRE monitoring stack", "Course assignment, IIT Madras", "LiveImageCaptioning", cap)
+
+# ---------------------------------------------------------------- NMT
+nmt = """
+<h2>What it is</h2>
+<p>The Transformer from "Attention Is All You Need", written from scratch in PyTorch for German to English translation on Multi30k
+(29k training, 1,014 validation and 1,000 test sentence pairs). Attention is built from <code>nn.Linear</code> layers; <code>nn.MultiheadAttention</code> is not used.</p>
+<h2>Model</h2>
+<ul>
+<li>About 10 million parameters: model width 256, 3 encoder and 3 decoder layers, 8 heads, feed-forward width 512, dropout 0.3, post-LayerNorm as in the paper.</li>
+<li>Sinusoidal positional encoding, Noam learning-rate schedule with 2,000 warmup steps, label smoothing 0.1, early stopping with patience 10.</li>
+<li>spaCy tokenisation; vocabularies built from the training split only (about 7,853 German and 5,893 English tokens).</li>
+<li>Checkpoint averaging of the top five checkpoints, and beam search (size 8) for evaluation.</li>
+</ul>
+<h2>Results</h2>
+<p>About 37 BLEU on the test set with greedy decoding, which is what the autograder used. In my own runs the best configuration reached 40.50 BLEU with beam search.</p>
+<h2>Five ablations, tracked in Weights &amp; Biases</h2>
+<table>
+<tr><th>experiment</th><th>finding</th></tr>
+<tr><td>Noam schedule against fixed learning rate</td><td>Noam converges faster and scores higher (about 37 against 35 BLEU), because warmup stabilises self-attention from random initialisation.</td></tr>
+<tr><td>Removing the 1/sqrt(d_k) scaling</td><td>Q and K gradient norms are higher and noisier from softmax saturation; BLEU drops about 3 points.</td></tr>
+<tr><td>Attention heatmaps and head specialisation</td><td>Heads specialise. Three of eight are redundant (37.5%), one anchors on the start token, one is local and diagonal, one is semantic.</td></tr>
+<tr><td>Sinusoidal against learned positional encoding</td><td>Sinusoidal scores about 37 against about 34 BLEU, and can in principle extrapolate to longer sequences.</td></tr>
+<tr><td>Label smoothing 0.1 against 0.0</td><td>Smoothing lowers confidence (about 0.63 against 0.71), raises perplexity and improves BLEU by about 2 points.</td></tr>
+</table>
+<img src="assets/nmt_noam_lr_curve.png" alt="Noam learning rate curve">
+"""
+proj("nmt.html", "Transformer for German to English translation, from scratch", "DA6401 Assignment 3, IIT Madras", "DL_A3", nmt,
+     ' &middot; <a href="https://api.wandb.ai/links/k-indian-institute-of-technology-madras/lj2qdjxn">W&amp;B report</a>')
+
+# ---------------------------------------------------------------- pets
+pets = """
+<h2>What it is</h2>
+<p>A multi-task deep learning pipeline on the Oxford-IIIT Pet dataset, built on a VGG11 backbone implemented in PyTorch. It covers four tasks:</p>
+<ol>
+<li>37-class breed classification.</li>
+<li>Single-object bounding-box localisation, trained with an IoU loss.</li>
+<li>Trimap segmentation (foreground, background, boundary) with a U-Net style decoder, trained with cross-entropy plus Dice loss.</li>
+<li>A unified model that combines the three heads on one shared encoder.</li>
+</ol>
+<h2>Details</h2>
+<ul>
+<li>Batch normalisation and a custom inverted-dropout layer (<code>nn.Dropout</code> is not used) are built into the encoder, so their effect can be tested.</li>
+<li>Experiments: effect of batch normalisation, effect of dropout probability (0.0, 0.2, 0.5), and freezing strategies for the segmentation encoder (frozen, partial fine-tune, full fine-tune).</li>
+<li>All runs are tracked in Weights &amp; Biases; the repository has one script per experiment.</li>
+<li>The README also lists common failures, for example localisation IoU stuck at 0.00 when the encoder is frozen.</li>
+</ul>
+<p>Numerical results are in the W&amp;B report linked above, not in the repository README, so none are quoted here.</p>
+"""
+proj("pets.html", "Multi-task pet perception with VGG11", "DA6401 Assignment 2, IIT Madras", "DA6401_Assignmment_2", pets,
+     ' &middot; <a href="https://api.wandb.ai/links/k-indian-institute-of-technology-madras/8n0x53jy">W&amp;B report</a>')
+
+# ---------------------------------------------------------------- MLP
+mlp = """
+<h2>What it is</h2>
+<p>A fully connected neural network built with NumPy only: layers, activations, optimisers, losses and backpropagation, trained on MNIST and Fashion-MNIST,
+with a command-line interface and Weights &amp; Biases sweeps for tuning.</p>
+<h2>Components</h2>
+<ul>
+<li><b>Optimisers:</b> SGD, momentum, Nesterov accelerated gradient, RMSprop.</li>
+<li><b>Activations:</b> ReLU, sigmoid, tanh, softmax. <b>Losses:</b> cross-entropy and mean squared error.</li>
+<li><b>Initialisation:</b> random and Xavier. <b>Regularisation:</b> L2 weight decay.</li>
+</ul>
+<h2>Experiments</h2>
+<p>One script each for: optimiser comparison, vanishing gradients (deep sigmoid against ReLU network), weight-initialisation symmetry, loss comparison (MSE against cross-entropy),
+dead neurons, gradient checking, error analysis, and transfer from MNIST to Fashion-MNIST.</p>
+<h2>Best model</h2>
+<p>The best configuration from the sweep: momentum optimiser, learning rate about 0.071, one hidden layer of 128 units, ReLU, Xavier initialisation, cross-entropy, batch size 64, 15 epochs on MNIST.
+Saved test results: accuracy 0.9816, precision 0.9816, recall 0.9815, F1 0.9815.</p>
+"""
+proj("mlp.html", "Neural network from scratch in NumPy", "DA6401 Assignment 1, IIT Madras", "DA6401_Assignment1", mlp,
+     ' &middot; <a href="https://api.wandb.ai/links/kowshikisme-indian-institute-of-technology-madras/0kp9pl6g">W&amp;B report</a>')
+
+# ---------------------------------------------------------------- 3DGS
+gs = """
+<h2>What it is</h2>
+<p>An entry to the EE5178 3D Gaussian Splatting super-resolution challenge on Kaggle: reconstruct high-resolution novel views of a scene from low-resolution multi-view images.
+The score is 0.5 x SSIM + 0.5 x (PSNR / 30). My team was Eternal Pixels.</p>
+<h2>Pipeline in the repository</h2>
+<ol>
+<li>Run COLMAP structure-from-motion on the scenes that come without a sparse reconstruction (aeroplane, cycle, face, still3).</li>
+<li>Upscale all training images 4 times with a super-resolution model (the repository's pipeline uses Real-ESRGAN).</li>
+<li>Train 3D Gaussian Splatting for 30,000 iterations per scene on the upscaled images.</li>
+<li>Render the held-out test views and package the submission.</li>
+</ol>
+<h2>Result</h2>
+<p>My final submission reached rank 10 with a score of 0.77. It used SwinIR for super-resolution, pycolmap structure-from-motion on the upscaled images, a structural-similarity loss weight of 0.4 and 7,000 training iterations.
+The repository holds the earlier Real-ESRGAN pipeline and a baseline (7,000 iterations, no super-resolution; bike scene 18.68 dB test PSNR), so it does not match the final configuration.</p>
+"""
+proj("gs3d.html", "3D Gaussian Splatting super-resolution", "EE5178 Kaggle competition, IIT Madras", "CV_Project", gs)
+
+# ---------------------------------------------------------------- IR
+ir = """
+<h2>What it is</h2>
+<p>A search engine for the Cranfield collection (aerodynamics abstracts, with queries and relevance judgements), built as the CS6370 natural language processing project.</p>
+<h2>Pipeline</h2>
+<ul>
+<li>Text processing modules: sentence segmentation, tokenisation, inflection reduction and stopword removal, each with unit tests.</li>
+<li>Ranking in this repository: BM25 (k1 = 1.5, b = 0.75) for the first pass, Rocchio pseudo-relevance feedback to expand the query, then BM25 again for the final ranking.</li>
+<li>Evaluation: precision, recall, F-score, nDCG and MAP at k, plus MRR, over all Cranfield queries, with a plot.</li>
+</ul>
+<img src="assets/ir_eval_plot.png" alt="Evaluation metrics against k on Cranfield">
+<h2>Later systems</h2>
+<p>The repository holds the base model. In the later project report, a dense system built on E5-small-v2 with a contrastive objective reached MAP@10 of 0.4111, the best of the systems I compared. That system is not in this repository.</p>
+"""
+proj("ir.html", "Information retrieval on the Cranfield collection", "CS6370 NLP project, IIT Madras", "NLP_Project", ir)
+
+# ---------------------------------------------------------------- skills
+skills = """
+<h1>Skills</h1>
+<table>
+<tr><th>area</th><th>what I have used, and where</th></tr>
+<tr><td>Languages</td><td>Python (all projects); shell scripting; LaTeX for reports</td></tr>
+<tr><td>Deep learning</td><td>PyTorch: Transformers from scratch, VGG11 multi-task, 1-D temporal detectors, adapters on frozen DINOv3 features. NumPy-only networks.</td></tr>
+<tr><td>Computer vision</td><td>Surgical video detection, classification, localisation, segmentation, 3D Gaussian Splatting, super-resolution</td></tr>
+<tr><td>NLP and retrieval</td><td>BM25, TF-IDF, rank fusion, query expansion, retrieval-augmented generation, neural translation, retrieval evaluation</td></tr>
+<tr><td>MLOps</td><td>MLflow, DVC, Airflow, Docker and Docker Compose, TorchServe, FastAPI, Prometheus, Grafana, Alertmanager, Weights &amp; Biases</td></tr>
+<tr><td>Evaluation practice</td><td>Floors and baselines, noise and selection-bias checks, cross-site transfer, label audits, ablations</td></tr>
+<tr><td>Compute</td><td>Slurm GPU cluster work (V100) for the thesis</td></tr>
+</table>
+"""
+page("skills.html", "Skills", skills)
+
+# ---------------------------------------------------------------- contact
+contact = f"""
+<h1>Contact</h1>
+<ul>
+<li>Email: <a href="mailto:{EMAIL}">{EMAIL}</a></li>
+<li>LinkedIn: <a href="{LINKEDIN}">{LINKEDIN}</a></li>
+<li>GitHub: <a href="{GITHUB}">{GITHUB}</a></li>
+</ul>
+<p>I am looking for entry-level AI, machine learning and data science roles and am open to relocation.</p>
+"""
+page("contact.html", "Contact", contact)
+
+print("built")

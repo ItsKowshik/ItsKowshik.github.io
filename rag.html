@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grounded-RAG: question answering that cites sources and refuses | Kowshik Arko Dey</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<nav><a href="index.html">Home</a><a href="about.html">About</a><a href="education.html">Education</a><a href="research.html">Research</a><a href="projects.html" class="on">Projects</a><a href="skills.html">Skills</a><a href="contact.html">Contact</a></nav>
+
+<p class="meta"><a href="projects.html">&larr; All projects</a></p>
+<h1>Grounded-RAG: question answering that cites sources and refuses</h1>
+<p class="meta">Personal project &middot; Code: <a href="https://github.com/ItsKowshik/Grounded_RAG">github.com/ItsKowshik/Grounded_RAG</a></p>
+
+<h2>What it is</h2>
+<p>A small retrieval-augmented question-answering system that answers only from a document set, cites its sources, refuses when the documents
+do not cover the question, and ships with an evaluation harness that measures all three. The point of the repository is the evaluation, not the model.</p>
+<h2>How it works</h2>
+<ul>
+<li><b>Retrieval:</b> BM25, TF-IDF and reciprocal rank fusion of both. An optional dense retriever (E5 through sentence-transformers) uses the same interface.</li>
+<li><b>Generation:</b> an extractive baseline that cannot hallucinate, plus Ollama and OpenAI-compatible backends. If a model call fails, the pipeline falls back to the extractive generator and flags it.</li>
+<li><b>Guardrails:</b> refusal when retrieval evidence is weak, removal of citations the model invented, and a lexical groundedness score per answer.</li>
+<li><b>Interfaces:</b> command line, FastAPI service, Dockerfile.</li>
+</ul>
+<h2>Data</h2>
+<p>14 short original explainers on personal-finance topics and 64 evaluation questions: 42 direct, 14 paraphrased, 8 unanswerable.</p>
+<h2>Results</h2>
+<table>
+<tr><th>question type</th><th>recall@1</th><th>recall@3</th><th>recall@5</th></tr>
+<tr><td>direct (n=42), BM25, TF-IDF and hybrid</td><td>0.952</td><td>1.000</td><td>1.000</td></tr>
+<tr><td>paraphrased (n=14), BM25</td><td>0.571</td><td>0.714</td><td>0.857</td></tr>
+<tr><td>paraphrased (n=14), TF-IDF and hybrid</td><td>0.571</td><td>0.786</td><td>0.857</td></tr>
+</table>
+<p>Refusal on the held-out test split (32 questions, threshold 0.140 tuned on the dev split): accuracy 0.875, refusal precision 0.500, refusal recall 0.250.</p>
+<ul>
+<li>Lexical retrieval is near perfect when the question reuses the document's words and drops sharply when it does not. That gap is the case for dense retrieval.</li>
+<li>Fusing BM25 and TF-IDF adds nothing here, since both are bag-of-words models and fail on the same questions.</li>
+<li>The refusal signal is weak: a similarity threshold catches clearly off-topic questions but lets near-topic ones through.</li>
+</ul>
+<h2>Not yet verified</h2>
+<ul>
+<li>The dense retriever is implemented but not evaluated, because the model could not be downloaded when it was built.</li>
+<li>The Ollama and OpenAI-compatible generators are tested with mocked responses only, not against a live model.</li>
+<li>The Docker image has not been built.</li>
+</ul>
+<p>The test suite has 28 tests covering retrieval, fusion, metrics, citations, fallback and the API.</p>
+
+
+<footer>Kowshik Arko Dey &middot; <a href="https://github.com/ItsKowshik">GitHub</a> &middot; <a href="https://www.linkedin.com/in/kowshik-d-8595b9453/">LinkedIn</a></footer>
+</body></html>

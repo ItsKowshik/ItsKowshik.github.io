@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Temporal detection of bleeding in laparoscopic surgery video | Kowshik Arko Dey</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<nav><a href="index.html">Home</a><a href="about.html">About</a><a href="education.html">Education</a><a href="research.html">Research</a><a href="projects.html" class="on">Projects</a><a href="skills.html">Skills</a><a href="contact.html">Contact</a></nav>
+
+<p class="meta"><a href="projects.html">&larr; All projects</a></p>
+<h1>Temporal detection of bleeding in laparoscopic surgery video</h1>
+<p class="meta">M.Tech thesis (MTP), IIT Madras, supervisor Prof. Vinkle Srivastav &middot; Code: <a href="https://github.com/ItsKowshik/Bleeding_IAE">github.com/ItsKowshik/Bleeding_IAE</a></p>
+
+<div class="note">Research in progress. All numbers are validation numbers from single runs (seed 1234) unless stated.
+The official test split has not been used. Differences below about 0.03 AP@tIoU are within epoch-to-epoch noise.</div>
+
+<h2>The question</h2>
+<p>Which seconds of a laparoscopic gastric bypass video contain a bleeding adverse event, and when does each event start and end?
+The next step of the work asks when and where in the image a bleed begins.</p>
+
+<h2>Data</h2>
+<p>MultiBypass140: 140 laparoscopic Roux-en-Y gastric bypass videos from two hospitals (Strasbourg and Bern), one labelled frame per second,
+770,696 labelled seconds. Splits are by video, never by frame. Experiments use Strasbourg fold 0 (40 train, 10 validation, 20 test videos);
+Bern is used only for zero-shot transfer.</p>
+<table>
+<tr><th>split</th><th>videos</th><th>seconds</th><th>bleeding events</th></tr>
+<tr><td>train</td><td>40</td><td>253,912</td><td>194</td></tr>
+<tr><td>validation</td><td>10</td><td>72,553</td><td>63</td></tr>
+<tr><td>test (unused)</td><td>20</td><td>138,324</td><td>100</td></tr>
+<tr><td>Bern (zero-shot only)</td><td>70</td><td>305,907</td><td>291</td></tr>
+</table>
+<h3>Label audit</h3>
+<p>I audited 770,701 label rows. Five had no image and were dropped, leaving 770,696. Bleeding makes up 87.7% of adverse-event seconds,
+thermal injury has no validation events in any Strasbourg fold, and ischaemic injury has no training events in fold 0. So the project is in
+practice bleeding detection. The audit also showed that "positive" means "inside an annotated interval", not "visible in this frame".</p>
+
+<h2>Method</h2>
+<ul>
+<li><b>Encoder:</b> DINOv3 ViT-S/16, frozen, one 384-d feature per second (or 256 patch tokens per second for the adapters).</li>
+<li><b>Detector:</b> two 1-D convolutions, a parameter-free Max+Avg pooling pyramid with 8 levels, shared classification and regression heads, Gaussian Soft-NMS.
+889,860 trainable parameters; trains in 14 minutes on a CPU.</li>
+<li><b>Loss:</b> focal loss plus 1-D DIoU on (start, end). AdamW, learning rate 1e-4, 40 epochs, seed 1234.</li>
+<li><b>Metric:</b> average precision at temporal IoU 0.1 to 0.5 (AP@tIoU), always shown next to two floors: a randomly initialised network (0.0019) and an operative-step prior that reads no image (0.0754).</li>
+</ul>
+<p>Variants were tested as single-variable ablations: a spatial adapter (attention pooling over patch tokens plus a residual MLP), a multi-depth spatial adapter
+(two DINOv3 depths) and temporal adapters (windowed self-attention, 2 and 5 layers).</p>
+
+<h2>Results</h2>
+<table>
+<tr><th>model</th><th>selected epoch</th><th>Bern zero-shot</th></tr>
+<tr><td>random initialisation</td><td>0.002</td><td></td></tr>
+<tr><td>no-image step prior</td><td>0.075</td><td>0.077</td></tr>
+<tr><td>DBT-Bleed reproduced on this split</td><td>0.103</td><td></td></tr>
+<tr><td><b>control</b> (DINOv3 + pyramid)</td><td>0.172</td><td>0.131</td></tr>
+<tr><td>spatial adapter v1</td><td>0.184</td><td>0.125</td></tr>
+<tr><td><b>spatial adapter v2</b> (zero-initialised residual)</td><td>0.216</td><td>0.092</td></tr>
+<tr><td>multi-depth adapter v1</td><td>0.142</td><td></td></tr>
+<tr><td>multi-depth adapter v2</td><td>0.181</td><td></td></tr>
+<tr><td>temporal adapter, 2 layers</td><td>0.168</td><td>0.127</td></tr>
+<tr><td>temporal adapter, 5 layers</td><td>0.176</td><td>0.117</td></tr>
+</table>
+<ul>
+<li>The control is 2.28 times the step prior.</li>
+<li>Averaging the last 10 epochs instead of picking the best one lowers every score by 0.014 to 0.035. Only the fixed spatial adapter stays clearly ahead of the control (0.187 against 0.158).</li>
+<li>In-domain fit and transfer trade off. On Bern the control keeps 76% of its score (0.131), while the best in-domain model keeps 43% (0.092).</li>
+<li>Mechanical injury is not learned by any variant; all of its scores sit between 0.002 and 0.008, which is noise.</li>
+</ul>
+<img src="assets/training_curves_bleeding_ap.png" alt="Validation bleeding AP per epoch for every variant">
+<img src="assets/selected_vs_stable_vs_bern.png" alt="Selected epoch, stable mean and Bern score per variant">
+
+<h2>What frozen DINOv3 features encode</h2>
+<ul>
+<li>Cross-video nearest neighbours: bleeding frames retrieve bleeding frames 1.89 times above the base rate. Mechanical-injury frames are barely enriched (1.21 times).</li>
+<li>Attention maps sit on specular glare and instruments, not on the injury site.</li>
+</ul>
+
+<h2>DBT-Bleed reproduction</h2>
+<p>I trained DBT-Bleed (a CLIP-based bleeding detector) on this split with its own code and scored it with the temporal metric: AP@tIoU 0.1027,
+AUC 0.7653, clip AP 0.5814, F1 0.5200. On its fold-1 test split I got F1 0.631 against the paper's 0.649 (0.573 with a threshold chosen on validation data).
+Reading its evaluation code showed that its F1 threshold is tuned on the test set. DBT-Bleed has no boundary regression, so its score on this metric is structurally capped.</p>
+
+<h2>Problems found and fixed</h2>
+<table>
+<tr><th>problem</th><th>cause and fix</th><th>effect</th></tr>
+<tr><td>Multi-depth adapter scored 0.142, below the control</td><td>No residual path, so the detector saw an untrained MLP at step 0. Added a residual, zero-initialised.</td><td>0.142 to 0.181</td></tr>
+<tr><td>Spatial adapter was not an identity at start</td><td>Refine layer was not zero-initialised. Fixed.</td><td>0.184 to 0.216</td></tr>
+<tr><td>Crash on GPU</td><td>Decoding called <code>.numpy()</code> on CUDA tensors. Added <code>.cpu()</code>.</td><td>none</td></tr>
+<tr><td>CUDA out of memory at epoch 8</td><td>Evaluation ran with autograd on. Wrapped in <code>torch.no_grad()</code>.</td><td>memory only</td></tr>
+<tr><td>Full attention impossible on 10,705-second videos</td><td>Quadratic cost. Used windows of 512 s with a zero-initialised gate.</td><td>enabled the temporal ablation</td></tr>
+</table>
+
+<h2>Next phase (a plan, nothing trained yet)</h2>
+<p>The next step is onset and source-point localisation. Existing labels do not say where blood starts, so the plan builds a blinded labelling pipeline
+(SAM 2 masks and CoTracker3 point tracking, with a few clicks per bleed) and a coupled model for onset time, blood region and source point.
+Two feasibility tests on existing data were run with pass rules fixed beforehand, and both were negative:</p>
+<ul>
+<li>The source is not visible in the change of frozen patch tokens around onset: the largest-change patch lands within 10% of the labelled point in 15.3% of cases, against 28.8% for the image centre.</li>
+<li>A blood-colour proxy mask fed to the onset model gave no gain (onset AP 0.156 against 0.162 for the baseline).</li>
+</ul>
+<p>So the trained point and mask heads on real clicks are the route left to test.</p>
+
+<h2>Limitations</h2>
+<ul>
+<li>Single seed, single fold, single training hospital.</li>
+<li>Selected-epoch numbers are optimistic because the epoch is chosen on the same validation set.</li>
+<li>The second hospital was used repeatedly and is no longer a clean held-out set.</li>
+<li>The DINOv3 caches centre-crop the frame, hiding about 44% of the Strasbourg frame width.</li>
+</ul>
+<h2>Read more</h2>
+<p>Full technical report, month-by-month log and run records: <a href="https://github.com/ItsKowshik/Bleeding_IAE">github.com/ItsKowshik/Bleeding_IAE</a>. The dataset is licensed CC BY-NC-SA and is not redistributed.</p>
+
+
+<footer>Kowshik Arko Dey &middot; <a href="https://github.com/ItsKowshik">GitHub</a> &middot; <a href="https://www.linkedin.com/in/kowshik-d-8595b9453/">LinkedIn</a></footer>
+</body></html>

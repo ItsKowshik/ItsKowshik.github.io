@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Casting defect detection: an end-to-end MLOps pipeline | Kowshik Arko Dey</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<nav><a href="index.html">Home</a><a href="about.html">About</a><a href="education.html">Education</a><a href="research.html">Research</a><a href="projects.html" class="on">Projects</a><a href="skills.html">Skills</a><a href="contact.html">Contact</a></nav>
+
+<p class="meta"><a href="projects.html">&larr; All projects</a></p>
+<h1>Casting defect detection: an end-to-end MLOps pipeline</h1>
+<p class="meta">DA5402 final project, IIT Madras &middot; Code: <a href="https://github.com/ItsKowshik/MLOps_AI">github.com/ItsKowshik/MLOps_AI</a></p>
+
+<h2>What it is</h2>
+<p>A containerised MLOps pipeline for detecting manufacturing defects in industrial castings, built for the DA5402 final project.
+A CNN classifies casting images as OK or defective, and the system around it handles data versioning, experiment tracking, deployment, serving and monitoring.</p>
+<h2>Architecture</h2>
+<ul>
+<li><b>Loose coupling:</b> a Streamlit front end talks to a FastAPI gateway, which talks to a TorchServe inference engine.</li>
+<li><b>Training and tracking:</b> a training script logs hyperparameters, metrics and artifacts to MLflow. The model is a small CNN (two convolution blocks and two fully connected layers).</li>
+<li><b>Data pipeline:</b> DVC versions the raw data; Airflow DAGs preprocess images (resize to 224x224, with error handling for corrupt files) and augment them.</li>
+<li><b>Deployment:</b> a custom orchestrator, <code>deploy.py</code>, fetches the best weights from MLflow, packages a TorchServe archive and restarts the serving container.</li>
+<li><b>Observability:</b> Prometheus scrapes service metrics, Grafana shows dashboards, and Alertmanager sends email alerts for a service that is down and for a high error rate.</li>
+<li><b>Interface:</b> the Streamlit app has a live inference tab and an exploratory data analysis tab with class balance and brightness distributions, to spot data drift.</li>
+<li><b>Tests:</b> unit tests for the model and API, an integration test for the gateway-to-server path, and an end-to-end test.</li>
+</ul>
+<h2>Result</h2>
+<p>On the validation set (780 images) the confusion matrix gives 682 correct predictions, 87.4% accuracy. Defective castings are caught more often than good ones are passed:
+457 of 485 defective images were flagged (94.2%), and 225 of 295 OK images were passed (76.3%).</p>
+<img src="assets/mlops_confusion_matrix.png" alt="Validation confusion matrix">
+<h2>Screenshots</h2>
+<img src="assets/mlops_ui_result.png" alt="Streamlit prediction result">
+<img src="assets/mlops_grafana_dashboard.png" alt="Grafana dashboard">
+<img src="assets/mlops_mlflow_runs.png" alt="MLflow runs">
+<img src="assets/mlops_dvc_dag.png" alt="DVC pipeline graph">
+<h2>Notes</h2>
+<p>The repository's README states that generative AI (Google Gemini) was used for troubleshooting Docker configuration, structuring documentation and refining the deployment script,
+and that all suggestions were reviewed and tested.</p>
+
+
+<footer>Kowshik Arko Dey &middot; <a href="https://github.com/ItsKowshik">GitHub</a> &middot; <a href="https://www.linkedin.com/in/kowshik-d-8595b9453/">LinkedIn</a></footer>
+</body></html>

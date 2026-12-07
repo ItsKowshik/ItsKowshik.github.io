@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Information retrieval on the Cranfield collection | Kowshik Arko Dey</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<nav><a href="index.html">Home</a><a href="about.html">About</a><a href="education.html">Education</a><a href="research.html">Research</a><a href="projects.html" class="on">Projects</a><a href="skills.html">Skills</a><a href="contact.html">Contact</a></nav>
+
+<p class="meta"><a href="projects.html">&larr; All projects</a></p>
+<h1>Information retrieval on the Cranfield collection</h1>
+<p class="meta">CS6370 NLP project, IIT Madras &middot; Code: <a href="https://github.com/ItsKowshik/NLP_Project">github.com/ItsKowshik/NLP_Project</a></p>
+
+<h2>What it is</h2>
+<p>A search engine for the Cranfield collection (aerodynamics abstracts, with queries and relevance judgements), built as the CS6370 natural language processing project.</p>
+<h2>Pipeline</h2>
+<ul>
+<li>Text processing modules: sentence segmentation, tokenisation, inflection reduction and stopword removal, each with unit tests.</li>
+<li>Ranking in this repository: BM25 (k1 = 1.5, b = 0.75) for the first pass, Rocchio pseudo-relevance feedback to expand the query, then BM25 again for the final ranking.</li>
+<li>Evaluation: precision, recall, F-score, nDCG and MAP at k, plus MRR, over all Cranfield queries, with a plot.</li>
+</ul>
+<img src="assets/ir_eval_plot.png" alt="Evaluation metrics against k on Cranfield">
+<h2>Later systems</h2>
+<p>The repository holds the base model. In the later project report, a dense system built on E5-small-v2 with a contrastive objective reached MAP@10 of 0.4111, the best of the systems I compared. That system is not in this repository.</p>
+
+
+<footer>Kowshik Arko Dey &middot; <a href="https://github.com/ItsKowshik">GitHub</a> &middot; <a href="https://www.linkedin.com/in/kowshik-d-8595b9453/">LinkedIn</a></footer>
+</body></html>
