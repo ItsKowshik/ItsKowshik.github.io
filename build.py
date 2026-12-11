@@ -66,6 +66,7 @@ with open(os.path.join(OUT, "style.css"), "w") as f:
 PROJECTS = [
     ("thesis.html", "Temporal detection of bleeding in laparoscopic surgery video",
      "M.Tech thesis (MTP), in progress", "Bleeding_IAE"),
+    ("rewards.html", "Experiment analysis, user-value model and SQL pipeline lab", "Personal project", "rewards-ds-lab"),
     ("rag.html", "Grounded-RAG: question answering that cites sources and refuses", "Personal project", "Grounded_RAG"),
     ("mlops.html", "Casting defect detection: an end-to-end MLOps pipeline", "DA5402 final project", "MLOps_AI"),
     ("captioning.html", "Image captioning web app with an SRE monitoring stack", "Course assignment", "LiveImageCaptioning"),
@@ -82,8 +83,8 @@ home = f"""
 <p class="meta">M.Tech, Data Science and AI, IIT Madras &middot; B.Eng. Electrical and Computer Engineering, ZJU-UIUC Joint Institute</p>
 <p>I work on machine learning for medical video and on the engineering that makes models usable. My thesis asks which
 seconds of a laparoscopic gastric bypass video contain a bleed, and how well a detector trained at one hospital works at another.
-Alongside it I have built retrieval systems, a Transformer translator, a deep-learning stack in NumPy and a monitored
-ML service, all with the code public.</p>
+Alongside it I have built retrieval systems, a Transformer translator, a deep-learning stack in NumPy, a monitored
+ML service and an experiment-analysis and SQL pipeline lab, all with the code public.</p>
 <p>I am looking for entry-level AI, machine learning and data science roles, and I am open to relocating.</p>
 <h2>Start here</h2>
 <ul>
@@ -321,6 +322,53 @@ do not cover the question, and ships with an evaluation harness that measures al
 <p>The test suite has 28 tests covering retrieval, fusion, metrics, citations, fallback and the API.</p>
 """
 proj("rag.html", "Grounded-RAG: question answering that cites sources and refuses", "Personal project", "Grounded_RAG", rag)
+
+# ---------------------------------------------------------------- rewards lab
+rewards = """
+<h2>What it is</h2>
+<p>Three small projects on the work a data scientist does at a rewards or offers product: test an offer, predict user value, and build the data the models depend on.
+All data is synthetic, on purpose. With real logs you never learn the true effect of an offer, so you cannot tell whether an analysis is right. Here the true effect of every user is stored,
+and each method is graded against it.</p>
+<h2>1. A/B testing and uplift</h2>
+<p>An offer is randomised across 60,000 users and the outcome is 14-day net revenue.</p>
+<table>
+<tr><th>question</th><th>result</th></tr>
+<tr><td>Is assignment clean?</td><td>The clean run passes the sample ratio mismatch check. With 3% of treated users silently missing from the log, the check gives p = 0.00014 and the result would be rejected.</td></tr>
+<tr><td>Effect of the offer</td><td>Estimate 0.131 (standard error 0.0085). True effect in this population: 0.139.</td></tr>
+<tr><td>Variance reduction</td><td>CUPED on pre-period revenue cut the standard error by 14.8% (0.0085 to 0.0073) and left the estimate unchanged.</td></tr>
+<tr><td>Sample size</td><td>For a minimum detectable effect of 0.05: 6,883 users per arm, or 4,998 with CUPED.</td></tr>
+<tr><td>Peeking</td><td>In an A/A test with 10 looks, stopping at the first p &lt; 0.05 gives a 19.8% false positive rate. One look at the end gives 5.0%.</td></tr>
+<tr><td>Targeting</td><td>A T-learner's predicted uplift correlates 0.725 with the true per-user effect. Treating only users with positive predicted uplift earns 0.1495 per user, against 0.1395 for treating everyone and 0.1581 for perfect targeting.</td></tr>
+</table>
+<h2>2. User value model</h2>
+<p>Predict revenue in weeks 3 to 6 from a user's first two weeks. Later signup cohorts monetise slightly less, as often happens in real products.</p>
+<table>
+<tr><th>split</th><th>model</th><th>R2</th><th>Spearman</th><th>bias</th></tr>
+<tr><td>random</td><td>ridge</td><td>0.472</td><td>0.684</td><td>0.014</td></tr>
+<tr><td>random</td><td>gradient boosting</td><td>0.459</td><td>0.695</td><td>0.012</td></tr>
+<tr><td>past cohorts to later cohorts</td><td>ridge</td><td>0.421</td><td>0.694</td><td>0.246</td></tr>
+<tr><td>past cohorts to later cohorts</td><td>gradient boosting</td><td>0.438</td><td>0.707</td><td>0.252</td></tr>
+</table>
+<ul>
+<li>The random split hides the problem. The time split shows the model over-predicts later cohorts by about 0.25 on a mean of roughly 1.35. Ranking quality barely moves, so the model still orders users well, but its dollar values would mislead a budget.</li>
+<li>Gradient boosting is not clearly better than ridge on this data, so the simpler model would be the one to ship.</li>
+</ul>
+<h2>3. SQL pipeline</h2>
+<p>A raw event log of 140,478 rows with injected faults goes through four SQL files in SQLite: staging, daily metrics, day-N retention and a per-user feature table.</p>
+<ul>
+<li>150 duplicate event ids removed. 80 rows with no user, 40 with future timestamps and 25 negative payouts are rejected into their own table with a reason, not dropped silently.</li>
+<li>Row counts reconcile: raw minus duplicates equals staged plus rejected. A test enforces it.</li>
+<li>Features use only the first 14 days after install, so the model table cannot leak later behaviour.</li>
+</ul>
+<h2>Not yet verified</h2>
+<ul>
+<li>The data is synthetic. Effects, noise and drift are my choices, so the numbers show that the methods work, not what a real product would see.</li>
+<li>The tables above come from one simulated experiment each. A separate test repeats the experiment 150 times and checks that the 95% interval covers the true effect about 95% of the time.</li>
+<li>Next step: rerun the A/B analysis on a public uplift dataset, where the true effect is unknown.</li>
+</ul>
+<p>The test suite has 5 tests covering sample ratio mismatch, interval coverage, CUPED, peeking and the pipeline's reconciliation.</p>
+"""
+proj("rewards.html", "Experiment analysis, user-value model and SQL pipeline lab", "Personal project", "rewards-ds-lab", rewards)
 
 # ---------------------------------------------------------------- MLOps
 mlops = """
