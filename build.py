@@ -68,6 +68,7 @@ PROJECTS = [
      "M.Tech thesis (MTP), in progress", "Bleeding_IAE"),
     ("rewards.html", "Experiment analysis, user-value model and SQL pipeline lab", "Personal project", "rewards-ds-lab"),
     ("rag.html", "Grounded-RAG: question answering that cites sources and refuses", "Personal project", "Grounded_RAG"),
+    ("ads.html", "Ad Variant Studio: brief to checked ad variants with a usage log", "Personal project", "Ad_Variant_Studiio"),
     ("mlops.html", "Casting defect detection: an end-to-end MLOps pipeline", "DA5402 final project", "MLOps_AI"),
     ("captioning.html", "Image captioning web app with an SRE monitoring stack", "Course assignment", "LiveImageCaptioning"),
     ("nmt.html", "Transformer for German to English translation, from scratch", "DA6401 Assignment 3", "DL_A3"),
@@ -369,6 +370,39 @@ and each method is graded against it.</p>
 <p>The test suite has 5 tests covering sample ratio mismatch, interval coverage, CUPED, peeking and the pipeline's reconciliation.</p>
 """
 proj("rewards.html", "Experiment analysis, user-value model and SQL pipeline lab", "Personal project", "rewards-ds-lab", rewards)
+
+# ---------------------------------------------------------------- ad variant studio
+adstudio = """
+<div class="note">The model parts are mocked. No image or video model is called, no real ad has been generated, and no real users have used the tool.
+The numbers below describe the pipeline, not any model.</div>
+<h2>What it is</h2>
+<p>An internal-tool sketch for a mobile game creative team. One ad brief goes in. A batch of ad variants (hook, short video script, shot list, playable-ad config) comes out.
+Variants that break a rule are rejected with a reason, and every run is written to a SQLite usage log so the team can see how the tool is used.
+I built it to practise one job: put an AI tool in front of non-engineers, keep the output checkable, and measure whether people use it.</p>
+<h2>How it works</h2>
+<ul>
+<li>A <b>text backend</b> proposes variants. A mock backend (deterministic templates with planted flaws) is the default. Ollama and OpenAI-compatible backends exist and are tested with scripted replies only.</li>
+<li><b>Rules</b> check every variant: hook length (at most 12 words), banned claims, platform duration limits. The rule lists are working examples, not any platform's policy.</li>
+<li>Rejected variants are <b>refilled</b> for up to three rounds, so a request can still come back full.</li>
+<li>Interfaces: a CLI, a FastAPI web form, and a usage report. A Docker file is included but the image has not been built.</li>
+</ul>
+<h2>What is measured</h2>
+<p>300 simulated briefs, with 25% of mock variants given a planted flaw.</p>
+<table>
+<tr><th>measurement</th><th>one round</th><th>up to three rounds</th></tr>
+<tr><td>Requests fully filled</td><td>21%</td><td>90%</td></tr>
+<tr><td>Variants that pass the rules</td><td>74.6%</td><td>74.3%</td></tr>
+</table>
+<ul>
+<li>The pass rate follows from the planted-flaw setting, so it says nothing about real model output. The useful result is the first row: refilling lifts fully filled requests from 21% to 90%.</li>
+<li>Simulated usage runs are stored with a synthetic flag and can be excluded from the report.</li>
+</ul>
+<h2>Not measured</h2>
+<p>Output quality, ad performance, whether any creative would use it, the behaviour of any real text, image or video model, and cost.
+Next steps are to run a live model through the same rules and compare rejection rates with the mock numbers, and to record which variants a creative actually picks.</p>
+<p>The test suite has 39 tests, and CI runs lint, the tests and the mock evaluation.</p>
+"""
+proj("ads.html", "Ad Variant Studio: brief to checked ad variants with a usage log", "Personal project", "Ad_Variant_Studiio", adstudio)
 
 # ---------------------------------------------------------------- MLOps
 mlops = """
