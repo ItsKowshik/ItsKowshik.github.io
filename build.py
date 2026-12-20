@@ -82,6 +82,7 @@ PROJECTS = [
     ("thesis.html", "Temporal detection of bleeding in laparoscopic surgery video",
      "M.Tech thesis (MTP), in progress", "Bleeding_IAE"),
     ("rewards.html", "Experiment analysis, user-value model and SQL pipeline lab", "Personal project", "rewards-ds-lab"),
+    ("motor.html", "Motor insurance pricing: claim frequency, severity and a new-market test", "Personal project, public data", "Motor_pricing"),
     ("rag.html", "Grounded-RAG: question answering that cites sources and refuses", "Personal project", "Grounded_RAG"),
     ("ads.html", "Ad Variant Studio: brief to checked ad variants with a usage log", "Personal project", "Ad_Variant_Studiio"),
     ("mlops.html", "Casting defect detection: an end-to-end MLOps pipeline", "DA5402 final project", "MLOps_AI"),
@@ -97,6 +98,7 @@ PROJECTS = [
 HOME_DESC = {
     "thesis.html": ("Vision", "Which seconds of a gastric bypass video contain a bleed? Frozen DINOv3 features and a 0.89M-parameter 1-D detector, tested on a second hospital."),
     "rewards.html": ("Systems", "A/B testing with CUPED and uplift, a 30-day user value model checked on later cohorts, and a SQL event pipeline, on synthetic data with a known true effect."),
+    "motor.html": ("Systems", "French motor claims (678k policies): Poisson GLM against gradient boosting, decile calibration, a held-out-region test for new markets, severity and pure premium."),
     "rag.html": ("Language", "Question answering that cites sources and refuses when the evidence is missing, with an evaluation harness and 28 tests."),
     "ads.html": ("Language", "Brief to checked ad variants: rules that reject with a reason and a refill loop that lifted fully filled requests from 21% to 90%. Model parts are mocked."),
     "mlops.html": ("Systems", "Casting defect detection with MLflow, DVC, Airflow, TorchServe, FastAPI, Prometheus and Grafana."),
@@ -565,6 +567,52 @@ and each method is graded against it.</p>
 <p>The test suite has 5 tests covering sample ratio mismatch, interval coverage, CUPED, peeking and the pipeline's reconciliation.</p>
 """
 proj("rewards.html", "Experiment analysis, user-value model and SQL pipeline lab", "Personal project", "rewards-ds-lab", rewards)
+
+# ---------------------------------------------------------------- motor pricing
+motor = """
+<div class="note">Public data, one country, one product. There is no date column, so no true out-of-time test was possible.
+Everything below is reproducible from the repository, and a second run gave identical results files.</div>
+<h2>What it is</h2>
+<p>A small motor insurance pricing study on the French third-party liability data set freMTPL2: 677,991 policies, 26,444 claims, 358,483 policy-years.
+It asks how often a policy claims, how much a claim costs, and whether a model's prices hold on policies it has not seen. Ranking, calibration and behaviour under a shift are measured separately,
+because a model that ranks risks well can still be priced wrongly.</p>
+<h2>Frequency: Poisson GLM against gradient boosting</h2>
+<p>Claim count is modelled as a rate per policy-year with exposure as the weight. 80/20 random split, five seeds, held-out Poisson deviance per policy.</p>
+<table>
+<tr><th>model</th><th>deviance</th><th>gain over constant rate</th><th>Gini</th></tr>
+<tr><td>Constant rate</td><td>0.2534</td><td>0</td><td>0.00</td></tr>
+<tr><td>Poisson GLM</td><td>0.2424</td><td>4.4%</td><td>0.292</td></tr>
+<tr><td>Gradient boosting</td><td>0.2374</td><td>6.3%</td><td>0.326</td></tr>
+</table>
+<ul>
+<li>Boosting beat the GLM on all five seeds, by 1.8 to 2.2 points. The GLM has no interactions and neither model was tuned much, so I would not call boosting necessary yet.</li>
+<li>By predicted-risk decile, the riskiest tenth of policies claims 8.2 times as often as the safest under boosting (5.5 times under the GLM). Both models are close to calibrated overall: predicted over actual claims is 0.995 to 0.997.</li>
+</ul>
+<h2>A new market: holding out regions</h2>
+<p>The 22 regions are split into five folds and each fold's regions are held out together. The Region feature is dropped in both arms so only the split differs.</p>
+<table>
+<tr><th>split</th><th>model</th><th>gain over constant</th><th>predicted / actual by fold</th></tr>
+<tr><td>Random 5-fold</td><td>Boosting</td><td>6.2%</td><td>0.974 to 1.029</td></tr>
+<tr><td>Held-out regions</td><td>Boosting</td><td>6.1%</td><td>0.904 to 1.071</td></tr>
+<tr><td>Random 5-fold</td><td>GLM</td><td>4.2%</td><td>0.974 to 1.025</td></tr>
+<tr><td>Held-out regions</td><td>GLM</td><td>4.2%</td><td>0.908 to 1.104</td></tr>
+</table>
+<p>Ranking survives the move to unseen regions. The overall level does not: fold-level error widens from about 3% to about 10%, because regions differ in base claim rate and the features do not explain it.
+A model entering a new market would need its level recalibrated on early local claims.</p>
+<h2>Severity and pure premium</h2>
+<ul>
+<li>A Gamma GLM on claim amounts, with claims capped at the 99.9th percentile of the training claims (EUR 182,014). The top 1% of claims make up 38% of total cost.</li>
+<li>Predicted total cost over actual cost on held-out policies: 1.035 (GLM frequency) and 1.042 (boosting frequency).</li>
+<li>Ranking by pure premium gave Gini 0.301 and 0.348, against 0.303 and 0.355 for frequency alone. The severity model added nothing to ranking in this run. One split only.</li>
+</ul>
+<h2>Policy id order is not time</h2>
+<p>Claim rate falls across fifths of the policy id range, from 0.084 to 0.066 claims per year. Trained on the first 80% of ids and tested on the last 20%, both models over-predict by 14%.
+Nothing in the documentation says ids follow signup order, so this is a pattern to guard against and not a finding about drift.</p>
+<h2>Not done</h2>
+<p>Real time-based validation, tuned models or a GLM with interactions, a check of whether the 4.3% of policies with duplicate feature rows change the results, a demand model, price optimisation, and any fairness or regulatory review.
+The test suite has 8 tests on synthetic data with known rates, and a GitHub Actions workflow is set up to run them.</p>
+"""
+proj("motor.html", "Motor insurance pricing: claim frequency, severity and a new-market test", "Personal project, public data", "Motor_pricing", motor)
 
 # ---------------------------------------------------------------- ad variant studio
 adstudio = """
