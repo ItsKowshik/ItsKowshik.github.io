@@ -517,7 +517,7 @@ do not cover the question, and ships with an evaluation harness that measures al
 <li>The Ollama and OpenAI-compatible generators are tested with mocked responses only, not against a live model.</li>
 <li>The Docker image has not been built.</li>
 </ul>
-<p>The test suite has 28 tests covering retrieval, fusion, metrics, citations, fallback and the API.</p>
+<p>The test suite has 55 tests covering retrieval, fusion, metrics, bootstrap intervals, citations, fallback, the answer judge, the agent and the API.</p>
 """
 proj("rag.html", "Grounded-RAG: question answering that cites sources and refuses", "Personal project", "Grounded_RAG", rag)
 
